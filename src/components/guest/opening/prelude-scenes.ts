@@ -77,12 +77,19 @@ function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-/** Runs fn each frame with the seconds since it began, until it returns false. */
+/**
+ * Runs fn each frame with the seconds since it began, until it returns false. A frame
+ * that throws ends the scene, so the gate takes over instead of the error escaping.
+ */
 function loop(kit: SceneKit, fn: (t: number) => boolean) {
   const t0 = performance.now();
-  return new Promise<void>((resolve) => {
+  return new Promise<void>((resolve, reject) => {
     const frame = (now: number) => {
-      if (!kit.alive() || !fn((now - t0) / 1000)) return resolve();
+      try {
+        if (!kit.alive() || !fn((now - t0) / 1000)) return resolve();
+      } catch (error) {
+        return reject(error);
+      }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

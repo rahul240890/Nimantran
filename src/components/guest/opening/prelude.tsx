@@ -123,6 +123,10 @@ export function GuestPrelude({
       if (!el || !cv || !layer || !glass) return go(false);
       const ctx = cv.getContext("2d");
       if (!ctx) return go(false);
+      // Without the site's stylesheet (a page whose styles failed to load, or a crawler
+      // that skips them) every colour reads blank, and a canvas refuses a blank colour
+      const colors = readColors(el);
+      if (Object.values(colors).some((colour) => !colour)) return go(false);
       const lite =
         (navigator.hardwareConcurrency || 8) <= 4 ||
         ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
@@ -143,7 +147,7 @@ export function GuestPrelude({
         dpr,
         lite,
         alive: () => alive,
-        colors: readColors(el),
+        colors,
         names: told.current.names,
         initials: told.current.initials,
         greeting: told.current.greeting,
